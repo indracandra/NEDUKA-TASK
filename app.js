@@ -27,7 +27,7 @@
     try { payload=await response.json(); }
     catch(e) { throw new Error('Respons Apps Script tidak dapat dibaca. Pastikan Web App telah di-deploy dengan akses Anyone.'); }
     if(!payload || payload.ok!==true) throw new Error(payload&&payload.error?payload.error:'Permintaan tidak berhasil.');
-    if(payload.version && payload.version!=='1.7.21') throw new Error('Versi backend '+payload.version+' tidak cocok. Diperlukan 1.7.21.');
+    if(payload.version && payload.version!=='1.7.23') throw new Error('Versi backend '+payload.version+' tidak cocok. Diperlukan 1.7.23.');
     return payload.data;
   };
   function loading(on){$('loading').classList.toggle('hidden',!on)}
@@ -77,56 +77,7 @@
   async function loadRegisterOptions(){return await call('getPublicRegistrationOptions')}
   async function submitInitialAdmin(e){e.preventDefault();const f=new FormData(e.target);if(f.get('password')!==f.get('confirm'))return toast('Konfirmasi kata sandi tidak sama.','error');loading(true);try{const r=await call('createInitialAdmin',{setupCode:f.get('setupCode'),fullName:f.get('fullName'),username:f.get('username'),password:f.get('password')});toast(r.message);renderAuth('login');}catch(err){toast(err.message,'error');}finally{loading(false)}}
   async function submitLogin(e){e.preventDefault();const f=new FormData(e.target);loading(true);try{const r=await call('login',f.get('username'),f.get('password'));state.token=r.token;sessionStorage.setItem('nt_token',r.token);state.user=r.user;state.data=await call('getDashboardData',state.token);state.photoRequested=false;enforceStudentProfileGate();showApp();buildNav();renderPage();loadProfilePhotoOnce();if(r.user.forcePasswordChange)openPasswordModal(true);}catch(err){toast(err.message,'error');}finally{loading(false)}}
-  async function submitRegister(e){
-    e.preventDefault();
-    const f=new FormData(e.target);
-    if(!String(f.get('classId')||'').trim())return toast('Kelas wajib dipilih.','error');
-    if(!String(f.get('periodId')||'').trim())return toast('Periode akademik wajib dipilih.','error');
-    if(!String(f.get('email')||'').trim())return toast('Email wajib diisi.','error');
-    if(!String(f.get('phone')||'').trim())return toast('Nomor HP wajib diisi.','error');
-    if(f.get('password')!==f.get('confirm'))return toast('Konfirmasi kata sandi tidak sama.','error');
-    const nisn=String(f.get('nisn')||'').trim();
-    const password=String(f.get('password')||'');
-    loading(true);
-    try{
-      const d={fullName:f.get('fullName'),nisn,classId:f.get('classId'),periodId:f.get('periodId'),email:String(f.get('email')||'').trim(),phone:String(f.get('phone')||'').trim(),password};
-      const r=await call('registerStudent',d);
-      toast(r.message);
-      renderAuth('login');
-    }catch(err){
-      const msg=String(err&&err.message||err);
-      const lower=msg.toLowerCase();
-      if(lower.includes('sudah terdaftar')||lower.includes('sudah memiliki akun')){
-        renderAuth('login');
-        toast('NISN sudah tercatat. Silakan masuk; jangan mendaftar ulang.','error');
-      }else if(lower.includes('terlalu lama')||lower.includes('tidak dapat menghubungi')||lower.includes('respons apps script')){
-        // Request registration may have committed even though the browser timed out.
-        // Verify by attempting login with the submitted credentials; never resubmit registration.
-        let loggedIn=false, lastError=msg;
-        for(let attempt=0;attempt<3&&!loggedIn;attempt++){
-          await new Promise(resolve=>setTimeout(resolve,2500));
-          try{
-            const r=await call('login',nisn,password);
-            state.token=r.token;
-            sessionStorage.setItem('nt_token',r.token);
-            state.user=r.user;
-            state.data=await call('getDashboardData',state.token);
-            state.photoRequested=false;
-            enforceStudentProfileGate();
-            showApp();buildNav();renderPage();loadProfilePhotoOnce();
-            if(r.user.forcePasswordChange)openPasswordModal(true);
-            loggedIn=true;
-          }catch(checkErr){lastError=String(checkErr&&checkErr.message||checkErr);}
-        }
-        if(!loggedIn){
-          renderAuth('login');
-          toast('Permintaan pendaftaran sempat tersimpan atau masih diproses, tetapi belum dapat dikonfirmasi. Jangan daftar ulang. Tunggu sebentar lalu coba MASUK menggunakan NISN dan kata sandi yang tadi dibuat.','error');
-        }
-      }else{
-        toast(msg,'error');
-      }
-    }finally{loading(false)}
-  }
+  async function submitRegister(e){e.preventDefault();const f=new FormData(e.target);if(!String(f.get('classId')||'').trim())return toast('Kelas wajib dipilih.','error');if(!String(f.get('periodId')||'').trim())return toast('Periode akademik wajib dipilih.','error');if(!String(f.get('email')||'').trim())return toast('Email wajib diisi.','error');if(!String(f.get('phone')||'').trim())return toast('Nomor HP wajib diisi.','error');if(f.get('password')!==f.get('confirm'))return toast('Konfirmasi kata sandi tidak sama.','error');loading(true);try{const d={fullName:f.get('fullName'),nisn:f.get('nisn'),classId:f.get('classId'),periodId:f.get('periodId'),email:String(f.get('email')||'').trim(),phone:String(f.get('phone')||'').trim(),password:f.get('password')};const r=await call('registerStudent',d);toast(r.message);renderAuth('login');}catch(err){const msg=String(err&&err.message||err);if(msg.toLowerCase().includes('sudah terdaftar')||msg.toLowerCase().includes('sudah memiliki akun')){renderAuth('login');toast(msg+' Silakan masuk, bukan mendaftar ulang.','error');}else{toast(msg,'error');}}finally{loading(false)}}
   async function logoutApp(){loading(true);try{await call('logout',state.token);}catch(e){}state.token='';state.user=null;state.data=null;state.profilePhoto='';state.photoRequested=false;sessionStorage.removeItem('nt_token');state.page='home';showAuth();renderAuth('login');loading(false)}
   function buildNav(){
     const teacher=['ADMIN','GURU'].includes(state.user.role);
