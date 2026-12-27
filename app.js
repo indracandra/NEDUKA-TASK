@@ -12,7 +12,7 @@
     let response;
     try {
       const controller=new AbortController();
-      const requestTimer=setTimeout(()=>controller.abort(),20000);
+      const requestTimer=setTimeout(()=>controller.abort(),30000);
       try { response=await fetch(API_URL,{
         method:'POST',
         headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -20,14 +20,14 @@
         cache:'no-store',redirect:'follow',signal:controller.signal
       }); } finally { clearTimeout(requestTimer); }
     } catch(e) {
-      if(e && e.name==='AbortError') throw new Error('Koneksi ke server terlalu lama (lebih dari 20 detik). Muat ulang halaman dan periksa deployment Apps Script.');
+      if(e && e.name==='AbortError') throw new Error('Koneksi ke server terlalu lama (lebih dari 30 detik). Muat ulang halaman dan periksa deployment Apps Script.');
       throw new Error('Tidak dapat menghubungi mesin NEDUKA TASK. Periksa koneksi internet atau deployment Apps Script.');
     }
     let payload;
     try { payload=await response.json(); }
     catch(e) { throw new Error('Respons Apps Script tidak dapat dibaca. Pastikan Web App telah di-deploy dengan akses Anyone.'); }
     if(!payload || payload.ok!==true) throw new Error(payload&&payload.error?payload.error:'Permintaan tidak berhasil.');
-    if(payload.version && payload.version!=='1.7.23') throw new Error('Versi backend '+payload.version+' tidak cocok. Diperlukan 1.7.23.');
+    if(payload.version && payload.version!=='1.8.0') throw new Error('Versi backend '+payload.version+' tidak cocok. Diperlukan 1.8.0.');
     return payload.data;
   };
   function loading(on){$('loading').classList.toggle('hidden',!on)}
