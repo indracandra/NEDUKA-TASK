@@ -1,4 +1,8 @@
-NEDUKA TASK v1.8.0 – STABLE SECURITY & PERFORMANCE
-Frontend: v1.8.0
-Backend Apps Script: v1.8.0
-Baseline: source package uploaded 28 December 2026
+NEDUKA TASK v1.9.0 – CORRECTED STABLE PACKAGE (BUILD 2)
+Frontend: v1.9.0
+Backend Apps Script: v1.9.0
+API compatibility: exact version match required
+Student login: NISN + school temporary password; forced password change on first login
+Student self-registration: disabled in public API allowlist and removed from frontend
+Database: existing Google Sheets database; do not run setupNedukaTask() again
+Important: run previewStudentAccountStandardization() first. Do not run migration if duplicate/invalid NISN or username issues are reported.
