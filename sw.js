@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neduka-task-static-v1.8.0';
+const CACHE_NAME = 'neduka-task-static-v1.9.0-build2';
 const APP_FILES = ['./', './index.html', './style.css', './app.js', './manifest.json', './assets/icon.svg', './assets/logo-sekolah.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
