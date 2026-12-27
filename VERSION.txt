@@ -1,2 +1,4 @@
-NEDUKA TASK GitHub Pages v1.3.2
-Penyempurnaan tampilan, identitas logo resmi SMP Negeri 2 Kawali, dan cache frontend. Backend tetap v1.3.0.
+NEDUKA TASK v1.8.0 – STABLE SECURITY & PERFORMANCE
+Frontend: v1.8.0
+Backend Apps Script: v1.8.0
+Baseline: source package uploaded 28 December 2026
